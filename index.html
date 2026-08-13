@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor PDRB · Kepulauan Bangka Belitung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0D2B3E;
+    --bg-2:#123A4D;
+    --surface:#16404F;
+    --surface-2:#1C4C5E;
+    --sand:#F1E8D4;
+    --sand-dim:#B9C4C4;
+    --tin:#9FB8BF;
+    --copper:#C97C3D;
+    --copper-dim:#8A5A2E;
+    --pepper:#7FA05C;
+    --warn:#C1543A;
+    --line: rgba(241,232,212,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(201,124,61,0.10), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, rgba(127,160,92,0.08), transparent 60%),
+      var(--bg);
+    color:var(--sand);
+    font-family:'IBM Plex Sans', sans-serif;
+    min-height:100vh;
+    padding: 28px 20px 64px;
+  }
+  .wrap{max-width:1180px; margin:0 auto;}
+
+  /* ---- header ---- */
+  header{display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; margin-bottom:26px; border-bottom:1px solid var(--line); padding-bottom:20px;}
+  .eyebrow{font-family:'IBM Plex Mono', monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--copper); margin:0 0 8px;}
+  h1{font-family:'Fraunces', serif; font-weight:600; font-size:clamp(28px,4vw,40px); margin:0; line-height:1.05;}
+  .sub{color:var(--sand-dim); font-size:14px; margin-top:8px; max-width:520px;}
+  .updated{font-family:'IBM Plex Mono', monospace; font-size:12px; color:var(--tin); text-align:right;}
+
+  /* ---- KPI hero (boulder) ---- */
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:34px;}
+  .boulder{
+    background:linear-gradient(155deg, var(--surface-2), var(--surface));
+    border:1px solid var(--line);
+    border-radius: 42px 18px 38px 20px / 22px 34px 18px 40px;
+    padding:20px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .boulder::after{
+    content:"";
+    position:absolute; inset:0;
+    background: radial-gradient(120px 90px at 90% 0%, rgba(201,124,61,0.14), transparent 70%);
+    pointer-events:none;
+  }
+  .boulder .label{font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--tin);}
+  .boulder .value{font-family:'Fraunces',serif; font-size:30px; font-weight:600; margin-top:8px; color:var(--sand);}
+  .boulder .value small{font-size:14px; font-weight:400; color:var(--sand-dim);}
+  .boulder .delta{font-family:'IBM Plex Mono',monospace; font-size:12px; margin-top:6px;}
+  .delta.up{color:var(--pepper);}
+  .delta.down{color:var(--warn);}
+
+  /* ---- section ---- */
+  section{margin-bottom:36px;}
+  .section-head{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:10px; margin-bottom:16px;}
+  h2{font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin:0;}
+  .hint{font-size:12.5px; color:var(--sand-dim);}
+  select, button, input[type=file] + label, .btn{
+    font-family:'IBM Plex Sans', sans-serif; font-size:13px; background:var(--surface); color:var(--sand);
+    border:1px solid var(--line); border-radius:10px; padding:8px 12px; cursor:pointer;
+  }
+  select:hover, .btn:hover{border-color:var(--copper);}
+  .controls{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+
+  /* ---- boulder bar chart ---- */
+  .chart{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:20px; padding:24px 22px 14px;
+    display:flex; align-items:flex-end; gap:18px; height:280px; overflow-x:auto;
+  }
+  .bar-col{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; min-width:88px; flex:1;}
+  .bar-val{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--sand); margin-bottom:6px; white-space:nowrap;}
+  .bar{
+    width:52px;
+    background:linear-gradient(180deg, var(--copper), var(--copper-dim));
+    border-radius: 60% 40% 30% 70% / 20% 20% 80% 80%;
+    box-shadow: inset 0 3px 8px rgba(255,255,255,0.15), inset 0 -6px 10px rgba(0,0,0,0.25);
+    transition: height .5s ease;
+  }
+  .bar.empty{background:repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 5px, var(--surface) 5px, var(--surface) 10px); box-shadow:none;}
+  .bar-label{font-size:11px; color:var(--sand-dim); margin-top:10px; text-align:center; line-height:1.25; max-width:90px;}
+  .bar-rank{font-family:'IBM Plex Mono',monospace; font-size:10px; color:var(--tin); margin-top:2px;}
+
+  /* ---- table ---- */
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--tin); border-bottom:1px solid var(--line); padding:10px 12px;
+  }
+  tbody td{padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tbody tr:hover{background:rgba(241,232,212,0.03);}
+  .kab-name{font-weight:600; color:var(--sand);}
+  .kab-type{display:block; font-size:11px; color:var(--sand-dim); font-weight:400;}
+  td.num{font-family:'IBM Plex Mono',monospace; text-align:right;}
+  .empty-cell{color:var(--sand-dim); opacity:.5;}
+  input.cell-edit{
+    width:80px; background:var(--surface); border:1px solid var(--line); color:var(--sand);
+    font-family:'IBM Plex Mono',monospace; font-size:13px; border-radius:6px; padding:4px 6px; text-align:right;
+  }
+  input.cell-edit:focus{outline:none; border-color:var(--copper);}
+  .badge{display:inline-block; font-family:'IBM Plex Mono',monospace; font-size:11px; padding:2px 8px; border-radius:20px; background:var(--surface-2); color:var(--tin);}
+
+  footer{border-top:1px solid var(--line); margin-top:20px; padding-top:18px; font-size:12px; color:var(--sand-dim); line-height:1.8;}
+  footer a{color:var(--tin);}
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:var(--surface-2); border:1px solid var(--copper); color:var(--sand); padding:10px 18px;
+    border-radius:12px; font-size:13px; opacity:0; transition:all .25s ease; pointer-events:none; font-family:'IBM Plex Sans',sans-serif;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (max-width:760px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <p class="eyebrow">Bapperida &middot; Monitoring Ekonomi Daerah</p>
+      <h1>PDRB Kabupaten/Kota<br>Kepulauan Bangka Belitung</h1>
+      <p class="sub">Dashboard pemantauan Produk Domestik Regional Bruto tujuh kabupaten/kota, disusun dari rilis publik BPS Provinsi Kepulauan Bangka Belitung.</p>
+    </div>
+    <div class="updated">Terakhir disunting:<br><span id="lastUpdated">—</span></div>
+  </header>
+
+  <div class="kpi-row" id="kpiRow"></div>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Perbandingan PDRB per Kapita (ADHB)</h2>
+        <p class="hint">Batang bertekstur granit merepresentasikan tebing pantai Belitung yang khas.</p>
+      </div>
+      <div class="controls">
+        <label for="yearSelect" class="hint">Tahun:</label>
+        <select id="yearSelect"></select>
+      </div>
+    </div>
+    <div class="chart" id="chart"></div>
+  </section>
+
+  <section>
+    <div class="section-head">
+      <div>
+        <h2>Data per Kabupaten/Kota</h2>
+        <p class="hint">Klik nilai untuk mengedit langsung, atau impor CSV dari data resmi BPS. Sel kosong menandakan data belum tersedia dari sumber yang dirujuk.</p>
+      </div>
+      <div class="controls">
+        <input type="file" id="csvInput" accept=".csv" style="display:none">
+        <button class="btn" id="importBtn">Impor CSV</button>
+        <button class="btn" id="exportBtn">Ekspor CSV</button>
+        <button class="btn" id="resetBtn">Reset ke data awal</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto; background:var(--bg-2); border:1px solid var(--line); border-radius:16px;">
+      <table id="dataTable">
+        <thead>
+          <tr>
+            <th>Kabupaten/Kota</th>
+            <th style="text-align:right">2022</th>
+            <th style="text-align:right">2023</th>
+            <th style="text-align:right">2024</th>
+            <th>Tren</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    Satuan PDRB per kapita: juta rupiah/tahun, Atas Dasar Harga Berlaku (ADHB). Data provinsi (2023) dan sebagian besar angka kabupaten/kota bersumber dari rilis <a href="https://sdi.babelprov.go.id/bps/detailbrs/1158" target="_blank">BPS Provinsi Kepulauan Bangka Belitung</a> dan kompilasi <a href="https://databoks.katadata.co.id" target="_blank">Databoks</a>. Sel yang kosong (Bangka Tengah 2022, Bangka Selatan 2023–2024) belum ditemukan pada sumber tersebut — lengkapi lewat impor CSV dari publikasi resmi <a href="https://babel.bps.go.id" target="_blank">babel.bps.go.id</a> untuk cakupan penuh. Data yang diedit tersimpan otomatis di perangkat ini.
+  </footer>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="code.js"></script>
+</body>
+</html>
